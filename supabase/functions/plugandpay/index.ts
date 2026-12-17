@@ -150,13 +150,20 @@ Deno.serve(async (req) => {
       await log("sync", null, null, uit);
       return Response.json({ ok: true, uit });
     }
-    const body = await req.json().catch(() => ({}));
-    const trigger = body.trigger_type ?? null, type = String(body.triggerable_type ?? ""), id = body.triggerable_id != null ? String(body.triggerable_id) : null;
-    if (!id || !/^\d+$/.test(id)) { await log(trigger, type, id, "geen geldig ID"); return Response.json({ ok: true, uit: "genegeerd" }); }
+    const body: any = await req.json().catch(() => ({}));
+    // Webhook (V1) en Webhook V2 sturen een andere vorm; we lezen beide.
+    const d = body.data ?? body.resource ?? body.payload ?? {};
+    const trigger = String(body.trigger_type ?? body.event ?? body.trigger ?? body.type ?? "") || null;
+    const type = String(body.triggerable_type ?? body.resource_type ?? body.object_type ?? body.object ?? d.type ?? d.object ?? trigger ?? "").toLowerCase();
+    const ruwId = body.triggerable_id ?? body.resource_id ?? body.object_id ?? d.id ?? body.id ?? null;
+    const id = ruwId != null ? String(ruwId) : null;
     let uit: string;
-    if (/^order/.test(type)) uit = await verwerkBestelling(id);
-    else if (/^subscription/.test(type)) uit = await verwerkAbonnement(await pp(`/v2/subscriptions/${id}${SUB_INCLUDE}`));
-    else uit = `onbekend type "${type}" genegeerd`;
+    if (id && /^\d+$/.test(id) && /order|bestelling/.test(type)) uit = await verwerkBestelling(id);
+    else if (id && /^\d+$/.test(id) && /subscription|abonnement/.test(type)) uit = await verwerkAbonnement(await pp(`/v2/subscriptions/${id}${SUB_INCLUDE}`));
+    else {
+      // Vorm niet herkend: alles veilig opnieuw ophalen bij Plug&Pay (zelfde controle als het kwartier-vangnet).
+      uit = "vorm onbekend (sleutels: " + Object.keys(body).join(",").slice(0, 120) + "), volledige controle gedaan; " + await sync();
+    }
     await log(trigger, type, id, uit);
     return Response.json({ ok: true, uit });
   } catch (e) {
