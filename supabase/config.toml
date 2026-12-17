@@ -1,0 +1,4 @@
+# Plug&Pay stuurt geen Supabase-login mee: de functie controleert zelf het geheim in de URL
+# en haalt alle gegevens opnieuw op bij Plug&Pay.
+[functions.plugandpay]
+verify_jwt = false

@@ -1,0 +1,10 @@
+# Betaalde inhoud en geheimen horen nooit in deze (publieke) repository.
+*.sql
+!supabase/01-schema.sql
+!supabase/02-plugandpay.sql
+!supabase/04-test.sql
+data.js
+recipes.js
+*.env
+.env*
+.DS_Store

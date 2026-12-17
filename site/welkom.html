@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Welkom bij Eetdeeën</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* Bedankpagina na Plug&Pay. Deze pagina geeft BEWUST geen toegang tot de leden-app:
+   toegang volgt pas na controle van de bestelling (nu manueel, later via een webhook op de server). */
+:root{color-scheme:light;--bg:#fcf8f6;--blush:#f2dfd8;--ink:#3b1824;--mute:#7e5f67;--card:#fff;--line:#ead6cf;--wine:#4a1d2c;--rose:#b45a6c;--sage:#8a9a7b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 17px/1.65 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.08;margin:0}
+b{font-weight:500}
+.wrap{max-width:640px;margin:0 auto;padding:28px 20px 60px;text-align:center}
+.logo{display:inline-flex;align-items:center;gap:10px;font-family:"Cormorant Garamond",serif;font-size:30px;text-decoration:none;color:var(--ink);margin-bottom:34px}
+.logo i{color:var(--rose)}.logo svg{width:26px;height:32px}
+.av{width:104px;height:104px;border-radius:50%;object-fit:cover;border:4px solid var(--card);box-shadow:0 12px 34px rgb(59 24 36 / .16);margin:0 auto 18px;display:block}
+.over{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:22px;color:var(--rose);margin:0 0 6px}
+h1{font-size:clamp(40px,8vw,58px);margin-bottom:12px}
+h1 em{font-style:italic}
+.lead{color:var(--mute);margin:0 auto 28px;max-width:30em}
+ol{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:10px;text-align:left}
+ol li{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+ol li>span{flex:none;width:32px;height:32px;border-radius:50%;background:var(--blush);color:var(--rose);display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-size:20px}
+ol li p{margin:0}ol li small{display:block;color:var(--mute);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:999px;background:var(--wine);color:#fcf8f6;text-decoration:none;font-weight:400}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:26px}
+.note{font-size:13.5px;color:var(--mute)}
+.ai{font-size:12px;color:var(--mute);margin:-8px 0 18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="logo" href="index.html" aria-label="Eetdeeën, naar de startpagina"><svg viewBox="0 0 40 48" aria-hidden="true"><path d="M4.5 47V21a15.5 15.5 0 0 1 31 0v26z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="30" r="11.2" fill="none" stroke="currentColor" stroke-width="1"/><g stroke="#fcf8f6" stroke-width="1.3"><path d="M20 30v-8.6a8.6 8.6 0 0 0 0 17.2z" fill="#8a9a7b"/><path d="M20 30v-8.6a8.6 8.6 0 0 1 8.6 8.6z" fill="#b45a6c"/><path d="M20 30h8.6a8.6 8.6 0 0 1-8.6 8.6z" fill="#d9b48f"/></g></svg><span>Eet<i>deeën</i></span></a>
+  <img class="av" src="images/noor-avatar.jpg" alt="Noor">
+  <p class="ai">Noor is de virtuele gids van Eetdeeën, gemaakt met AI.</p>
+  <p class="over">Bedankt!</p>
+  <h1>Welkom bij <em>Eetdeeën</em></h1>
+  <p class="lead">Je bestelling is goed aangekomen. Binnen enkele minuten staat je toegang tot de leden-app klaar.</p>
+  <ol>
+    <li><span>1</span><p><b>Kijk in je mailbox</b><small>Je krijgt een bevestiging van je bestelling. Niets gezien? Kijk ook even bij reclame of spam.</small></p></li>
+    <li><span>2</span><p><b>Log in op de leden-app</b><small>Gebruik het e-mailadres van je bestelling. Je krijgt een code per mail, een wachtwoord heb je niet nodig. Lukt het niet meteen? Probeer het over een paar minuten opnieuw.</small></p></li>
+    <li><span>3</span><p><b>Plan je eerste week</b><small>Beantwoord drie korte vragen en je weekmenu en boodschappenlijst staan klaar.</small></p></li>
+  </ol>
+  <div class="cta"><a class="btn" href="leden/">Naar de leden-app</a><a class="btn ghost" href="weekmenu/Eetdeeen-gratis-weekmenu.pdf" data-dl="Eetdeeen-gratis-weekmenu.pdf">Download een voorbeeldweek</a></div>
+  <p class="note">Vragen over je bestelling? Antwoord gewoon op de bevestigingsmail.</p>
+</div>
+<script>
+/* Downloads werken in de prototype-omgeving via de downloads-capability. */
+let DL=null;if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
+document.addEventListener('click',async e=>{const a=e.target.closest('a[data-dl]');if(!a||!DL)return;e.preventDefault();try{const b=await (await fetch(a.getAttribute('href'))).blob();await DL.save({filename:a.dataset.dl,data:b})}catch(err){location.href=a.getAttribute('href')}});
+</script>
+</body>
+</html>

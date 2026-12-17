@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Eetdeeën verkoop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fcf8f6;--ink:#3b1824;--mute:#7e5f67;--card:#fff;--line:#ead6cf;--wine:#4a1d2c;--rose:#b45a6c;--blush:#f2dfd8;--sage:#8a9a7b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.55 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+.serif,h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500}
+h1{font-size:44px;line-height:1.05;margin:0}
+h1 i,.logo i{color:var(--rose)}
+h2{font-size:28px;margin:34px 0 12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.logo{font-family:"Cormorant Garamond",serif;font-size:28px}
+.muted{color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.kpi b{display:block;font:500 34px/1.1 Jost,sans-serif;font-variant-numeric:tabular-nums}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.hl{background:var(--wine);border-color:var(--wine);color:#fcf8f6}.kpi.hl span{color:#e9cfd5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:500;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;background:var(--blush);color:var(--wine)}
+.tag.ok{background:#e4ead9;color:#3f5330}.tag.no{background:#eee;color:#666}
+button,.btn{min-height:42px;border:0;border-radius:999px;background:var(--wine);color:#fcf8f6;font:inherit;padding:0 20px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+input{font:inherit;font-size:18px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;width:100%;margin:6px 0 12px}
+#login{max-width:420px;margin:60px auto;text-align:center}
+#login form{text-align:left}
+.fout{color:#a3263f;font-size:14px}
+svg text{font:12px Jost,sans-serif;fill:var(--mute)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="logo">Eet<i>deeën</i> <span class="muted" style="font-size:18px">verkoop</span></span><button class="ghost" id="uit" hidden>Uitloggen</button></div>
+
+  <section id="login" hidden>
+    <h1>Verkoop<i>overzicht</i></h1>
+    <p class="muted">Alleen voor beheerders. Log in met je e-mailadres; je krijgt een code per mail.</p>
+    <form id="fEmail"><input id="email" type="email" autocomplete="email" placeholder="jij@voorbeeld.be" required><button>Stuur code</button></form>
+    <form id="fCode" hidden><p class="muted">Code gestuurd naar <b id="naar"></b>.</p><input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" required><button>Inloggen</button></form>
+    <p class="fout" id="lfout"></p>
+  </section>
+
+  <section id="geen" hidden><h1>Geen <i>toegang</i></h1><p class="muted">Dit account staat niet in de lijst met beheerders.</p></section>
+
+  <section id="dash" hidden>
+    <h1>Hoe gaat het <i>vandaag?</i></h1>
+    <p class="muted" id="stand"></p>
+    <div class="kpis" id="kpis"></div>
+
+    <h2>Laatste 60 dagen</h2>
+    <div class="card"><div id="grafiek"></div><p class="muted" style="font-size:13px;margin:8px 0 0">Balk = omzet per dag (betaald). Bolletje = nieuwe abonnementen.</p></div>
+
+    <h2>Abonnementen</h2>
+    <div class="card"><table><thead><tr><th>Start</th><th>E-mail</th><th>Plan</th><th>Status</th><th class="n">Bedrag</th><th>Volgende betaling</th></tr></thead><tbody id="subs"></tbody></table></div>
+
+    <h2>Koppeling Plug&amp;Pay</h2>
+    <div class="card"><table><thead><tr><th>Ontvangen</th><th>Gebeurtenis</th><th>Uitkomst</th></tr></thead><tbody id="log"></tbody></table></div>
+  </section>
+</div>
+<script src="../leden/vendor/supabase-2.120.1.js"></script>
+<script src="../leden/config.js"></script>
+<script>
+(function(){
+  const C=window.EETDEEEN_LEDEN||{},$=s=>document.querySelector(s);
+  const toon=id=>['login','geen','dash'].forEach(x=>$('#'+x).hidden=x!==id);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const eur=n=>new Intl.NumberFormat('nl-BE',{style:'currency',currency:'EUR'}).format(+n||0);
+  const dt=s=>s?new Date(s).toLocaleDateString('nl-BE',{day:'numeric',month:'short',year:'numeric'}):'–';
+  if(!C.url||!C.key||!window.supabase){document.body.innerHTML='<p style="padding:40px">Nog niet ingesteld: vul leden/config.js in.</p>';return}
+  const sb=supabase.createClient(C.url,C.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'pkce'}});
+  let email='';
+  $('#uit').onclick=async()=>{await sb.auth.signOut();location.reload()};
+  $('#fEmail').onsubmit=async e=>{e.preventDefault();email=$('#email').value.trim().toLowerCase();const{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+    if(error){$('#lfout').textContent='Dat lukte niet. Is dit een beheerdersadres?';return}$('#naar').textContent=email;$('#fEmail').hidden=true;$('#fCode').hidden=false;$('#lfout').textContent=''};
+  $('#fCode').onsubmit=async e=>{e.preventDefault();const{data,error}=await sb.auth.verifyOtp({email,token:$('#code').value.replace(/\D/g,''),type:'email'});if(error||!data.session){$('#lfout').textContent='Code klopt niet of is verlopen.';return}start()};
+  async function start(){
+    $('#uit').hidden=false;
+    const{data:mag}=await sb.rpc('is_beheerder');if(!mag){toon('geen');return}
+    const[k,d,s,l]=await Promise.all([sb.from('verkoop_kpi').select('*').single(),sb.from('verkoop_per_dag').select('*'),
+      sb.from('abonnementen').select('*').order('gestart_op',{ascending:false}).limit(200),sb.from('webhook_log').select('*').order('ontvangen',{ascending:false}).limit(30)]);
+    const K=k.data||{},conv=K.gestart_ouder_dan_8_dagen?Math.round(100*K.daarvan_betalend/K.gestart_ouder_dan_8_dagen)+'%':'–';
+    $('#stand').textContent='Stand op '+new Date().toLocaleString('nl-BE',{dateStyle:'long',timeStyle:'short'})+'. Alleen echte (live) bestellingen.';
+    $('#kpis').innerHTML=[['hl',K.leden_met_toegang,'leden met toegang'],['',K.in_proefperiode,'in proefperiode'],['',K.betalend,'betalend ('+(K.betalend_jaar||0)+' jaar, '+(K.betalend_maand||0)+' maand)'],
+      ['',eur(K.mrr_eur),'terugkerende omzet per maand'],['',eur(K.omzet_deze_maand_eur),'ontvangen deze maand'],['',K.nieuw_deze_maand,'nieuw deze maand'],
+      ['',K.opgezegd_deze_maand,'opgezegd deze maand'],['',conv,'proef wordt betalend']].map(([c,v,t])=>`<div class="kpi ${c}"><b>${esc(v??0)}</b><span>${esc(t)}</span></div>`).join('');
+    const D=d.data||[],W=1000,H=180,mx=Math.max(1,...D.map(r=>+r.omzet_eur)),mn=Math.max(1,...D.map(r=>+r.nieuwe_abonnementen)),bw=W/Math.max(1,D.length);
+    $('#grafiek').innerHTML=`<svg viewBox="0 0 ${W} ${H+24}" width="100%" role="img" aria-label="Omzet en nieuwe abonnementen per dag">`+D.map((r,i)=>{const h=(+r.omzet_eur/mx)*(H-10),x=i*bw;
+      return `<rect x="${x+1}" y="${H-h}" width="${bw-2}" height="${h}" rx="2" fill="#e6a3b0"><title>${esc(dt(r.dag))}: ${esc(eur(r.omzet_eur))}, ${r.nieuwe_abonnementen} nieuw, ${r.opzeggingen} opgezegd</title></rect>`+
+      (+r.nieuwe_abonnementen?`<circle cx="${x+bw/2}" cy="${H-((+r.nieuwe_abonnementen/mn)*(H-20))-6}" r="4" fill="#4a1d2c"/>`:'')}).join('')+
+      `<line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="#ead6cf"/><text x="0" y="${H+18}">${esc(dt(D[0]?.dag))}</text><text x="${W}" y="${H+18}" text-anchor="end">vandaag</text></svg>`;
+    const st=a=>a.status==='active'?(a.proef_actief?'<span class="tag">proef</span>':'<span class="tag ok">actief</span>'):a.status==='cancelled'?'<span class="tag">opgezegd</span>':'<span class="tag no">'+esc(a.status)+'</span>';
+    $('#subs').innerHTML=(s.data||[]).filter(a=>a.modus==='live').map(a=>`<tr><td>${dt(a.gestart_op)}</td><td>${esc(a.email)}</td><td>${esc(a.plan||'–')}</td><td>${st(a)}</td><td class="n">${eur(a.bedrag)}</td><td>${dt(a.volgende_betaling)}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Nog geen abonnementen.</td></tr>';
+    $('#log').innerHTML=(l.data||[]).map(x=>`<tr><td>${esc(new Date(x.ontvangen).toLocaleString('nl-BE'))}</td><td>${esc(x.trigger_type||'')} ${esc(x.object_type||'')} ${esc(x.object_id||'')}</td><td style="white-space:normal">${esc(x.uitkomst)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Nog geen meldingen ontvangen.</td></tr>';
+    toon('dash');
+  }
+  sb.auth.getSession().then(({data})=>data.session?start():toon('login'));
+})();
+</script>
+</body>
+</html>
