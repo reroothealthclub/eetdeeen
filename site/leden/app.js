@@ -304,7 +304,7 @@ function openGoal(){
   $('#gOn').onchange=e=>$('#gF').hidden=!e.target.checked;
   $('#gCalc').onclick=openCalc;
   $('#gSave').onclick=()=>{const[e,c,v]=vals();G.on=$('#gOn').checked;G.set=true;G.type=type;G.eiw=e;G.kh=c;G.vet=v;G.kcal=kcalOf(e,c,v);
-    [0,1].forEach(o=>{const w=S.weeks[wkKey(o)];if(w)w.forEach(d=>G.on?fitDinner(d):d.d&&(d.d.f=1))});save();dlg.close();renderAll();toast(G.on?`Dagdoel bewaard: ${nl(G.kcal)} kcal.`:'Je werkt nu zonder dagdoel.')};
+    [0,1].forEach(o=>{const w=S.weeks[wkKey(o)];if(w)w.forEach(d=>G.on?fitDinner(d):d.d&&(d.d.f=1))});save();mailSync();dlg.close();renderAll();toast(G.on?`Dagdoel bewaard: ${nl(G.kcal)} kcal.`:'Je werkt nu zonder dagdoel.')};
   $('#gWipe').onclick=()=>{if(confirm('Je planning, vinkjes en favorieten op dit toestel worden gewist. Doorgaan?')){localStorage.removeItem(KEY);S=def();dlg.close();renderAll();toast('Alles gewist.')}}}
 $('#goalBtn').onclick=openGoal;
 /* ---------- Je eigen schema (Katch-McArdle) ---------- */
@@ -378,7 +378,7 @@ function useGoal(){
   const before=JSON.stringify({g:S.goal,w:S.weeks});
   S.goal={on:true,set:true,type:cs.res.type,eiw:cs.res.eiw,kh:cs.res.kh,vet:cs.res.vet,kcal:cs.res.kcal,opts:cs.res.opts};
   [0,1].forEach(o=>{const w=S.weeks[wkKey(o)];if(!w)return;w.forEach((d,i)=>{fitDinner(d);if(Math.abs(dayTot(d).k-S.goal.kcal)>150&&!(o===0&&i<tIdx)){const keep=d.d;w[i]={d:keep};planDay(w,i,true,new Set())}})});
-  save();cs.kg='';cs.age='';dlg.close();renderAll();
+  save();mailSync();cs.kg='';cs.age='';dlg.close();renderAll();
   toast(`Je dagdoel staat erin. Je weken zijn aangepast.`,()=>{const b=JSON.parse(before);S.goal=b.g;S.weeks=b.w;save()})}
 
 
@@ -436,7 +436,8 @@ function renderBanner(){
   const el=$('#planBanner');if(!el)return;const k=wkKey(1);
   const show=S.onb&&tIdx===S.planDay&&!(S.seen&&S.seen[k]);
   el.innerHTML=show?`<div class="banner"><img src="../images/noor-avatar.jpg" alt=""><div><b>Het is ${DAYN[tIdx].toLowerCase()}: plan je week</b><span>Je menu voor volgende week staat klaar. Kijk het even na.</span></div><div class="bt"><button type="button" id="bnGo">Bekijk</button><button type="button" class="x" id="bnX" aria-label="Verbergen">${ICON.x}</button></div></div>`:'';
-  if(show){$('#bnGo').onclick=()=>{S.seen[k]=1;save();wOff=1;goTab('week')};$('#bnX').onclick=()=>{S.seen[k]=1;save();renderBanner()}}}
+  if(show){$('#bnGo').onclick=()=>{S.seen[k]=1;save();wOff=1;goTab('week')};$('#bnX').onclick=()=>{S.seen[k]=1;save();renderBanner()};return}
+  if(MAIL&&!MAIL.aan&&!S.mailX){el.innerHTML=`<div class="banner"><img src="../images/noor-avatar.jpg" alt=""><div><b>Je weekmenu in je mailbox</b><span>Elke week je menu en boodschappenlijst, op jouw basis.</span></div><div class="bt"><button type="button" id="bnM">Zet aan</button><button type="button" class="x" id="bnMX" aria-label="Verbergen">${ICON.x}</button></div></div>`;$('#bnM').onclick=openMail;$('#bnMX').onclick=()=>{S.mailX=1;save();renderBanner()}}}
 
 /* --------- huishouden en voorkeuren --------- */
 const pGrid=()=>`<div class="pgrid" id="obP">${[1,2,3,4,5,6].map(n=>`<button type="button" data-pp="${n}" aria-pressed="${S.persons===n}"><b>${n}</b><span>${n===1?'alleen ik':n===2?'met z’n tweeën':'personen'}</span></button>`).join('')}</div>`;
@@ -454,11 +455,12 @@ function openPrefs(){
   sheet(head('Huishouden en herinneringen')+`<h3 style="font-size:21px;margin:6px 0 2px">Voor hoeveel personen kook je?</h3><p class="small" style="margin:0">Je ingrediënten en boodschappenlijst rekenen mee.</p>${pGrid()}
   <h3 style="font-size:21px;margin:14px 0 2px">Wat eet je liever niet?</h3><p class="small" style="margin:0">Die recepten komen niet meer in je planning en ideeën.</p>${xChips()}
   <h3 style="font-size:21px;margin:14px 0 2px">Wanneer plan je je week?</h3><p class="small" style="margin:0">Op die dag zie je bovenaan een seintje.</p>${dChips()}
+  ${SB?`<h3 style="font-size:21px;margin:14px 0 2px">Weekmail</h3><p class="small" style="margin:0 0 6px">Je menu en boodschappenlijst elke week in je mailbox.</p><button class="btn ghost" type="button" id="prMail">Weekmail instellen</button>`:''}
   <h3 style="font-size:21px;margin:14px 0 2px">Herinneringen in je agenda</h3>${calHTML()}
   <p class="note" style="margin-top:10px"><button class="link" type="button" id="obAgain">Welkomstrondleiding opnieuw</button></p>
   <div class="stick"><button class="btn" type="button" id="prSave">Bewaar</button></div>`);
   bindCal();
-  bindPrefs(e=>{if(e.target.closest('#prSave')){const n=cleanWeeks();dlg.close();toast(n?`Bewaard. ${n} ${n===1?'recept':'recepten'} vervangen.`:'Bewaard.');renderAll()}if(e.target.closest('#obAgain'))openOnb(0)})}
+  bindPrefs(e=>{if(e.target.closest('#prMail')){openMail();return}if(e.target.closest('#prSave')){const n=cleanWeeks();mailSync();dlg.close();toast(n?`Bewaard. ${n} ${n===1?'recept':'recepten'} vervangen.`:'Bewaard.');renderAll()}if(e.target.closest('#obAgain'))openOnb(0)})}
 $('#prefBtn').onclick=openPrefs;
 
 /* --------- welkom: binnen een minuut je eerste week --------- */
@@ -478,5 +480,40 @@ function openOnb(n){
     if(e.target.closest('#obTonight')){const c=week(0)[tIdx].d;openRecipe(c.id,{off:0,i:tIdx,s:'d'})}})}
 
 function renderAll(){if(tab==='vandaag'){renderToday();renderBanner()}if(tab==='week')renderWeek();if(tab==='ideeen')renderIdeas();if(tab==='lijst')renderShop()}
+/* --------- weekmail: elke week je menu en boodschappenlijst in je mailbox (alleen op de ledenpagina) --------- */
+var SB=window.EETDEEEN_SB||null,LC=window.EETDEEEN_LEDEN||{},MAIL=null,MAILEMAIL='';
+const iN=(x,a,b)=>clamp(Math.round(+x||0),a,b);
+const mailDoel=()=>S.goal.on?{type:iN(S.goal.type,0,2),kcal:iN(S.goal.kcal,1000,4500),eiw:iN(S.goal.eiw,40,300),kh:iN(S.goal.kh,50,600),vet:iN(S.goal.vet,20,200)}:null;
+const mailVelden=()=>({naam:(MAIL.naam||'').trim().slice(0,40)||null,doel:mailDoel(),personen:iN(S.persons,1,6),excl:(S.excl||[]).filter(k=>['vlees','vis','varken','noten'].includes(k)),dag:iN(S.planDay,0,6)});
+async function mailLoad(){
+  if(!SB)return;
+  try{const{data:u}=await SB.auth.getUser();MAILEMAIL=(u&&u.user&&u.user.email||'').toLowerCase();if(!MAILEMAIL)return;
+    const{data}=await SB.from('weekmail').select('aan,naam').eq('email',MAILEMAIL).maybeSingle();MAIL=data?{...data,nieuw:false}:{aan:false,naam:'',nieuw:true};
+    /* het menu uit de mail wordt je menu op de site (tot je zelf iets wijzigt) */
+    const{data:m}=await SB.from('weekmenus').select('week,plan,verstuurd').in('week',[wkKey(0),wkKey(1)]);S.mailSeen=S.mailSeen||{};let ch=false;
+    (m||[]).forEach(x=>{if(S.mailSeen[x.week]===x.verstuurd||!Array.isArray(x.plan)||x.plan.length!==7||!x.plan.every(d=>d&&d.d&&byId[d.d.id]))return;S.weeks[x.week]=JSON.parse(JSON.stringify(x.plan));S.mailSeen[x.week]=x.verstuurd;ch=true});
+    if(ch)save();renderAll()}catch(e){}}
+async function mailSync(){if(!SB||!MAIL||MAIL.nieuw)return;try{await SB.from('weekmail').update(mailVelden()).eq('email',MAILEMAIL)}catch(e){}}
+async function mailNu(){
+  try{const{data:{session}}=await SB.auth.getSession();const r=await fetch(LC.url+'/functions/v1/weekmail?actie=nu',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,apikey:LC.key}});
+    const j=await r.json().catch(()=>({}));toast(r.ok?'Je menu voor deze week is onderweg. Kijk ook even in je spam.':(j.fout||'Versturen lukte niet. Probeer het later opnieuw.'));if(r.ok)setTimeout(mailLoad,4000)}catch(e){toast('Versturen lukte niet. Probeer het later opnieuw.')}}
+function openMail(){
+  if(!MAIL){toast('Even geduld, we laden je gegevens.');mailLoad();return}
+  const G=S.goal,doel=G.on?`${GOALS[G.type]?GOALS[G.type].k:'Dagdoel'} · ± ${nl(G.kcal)} kcal en ${nl(G.eiw)} g eiwit per dag`:'Zonder dagdoel, gewone porties';
+  const ex=(S.excl||[]).map(k=>(EXCL.find(e=>e[0]===k)||[0,k])[1].toLowerCase()).join(', ');
+  sheet(head('Je weekmenu in je mailbox')+`<p class="small" style="margin:0 0 6px">Elke week je menu en je boodschappenlijst in je mailbox, gemaakt op jouw basis. Wat je in de mail ziet, staat ook meteen hier op de site.</p>
+  <div class="sw2"><div><b style="font-weight:500">Weekmail</b><div class="small">Elke ${DAYN[S.planDay].toLowerCase()} om 8 uur</div></div><input class="tog" type="checkbox" id="mAan"${MAIL.aan?' checked':''} aria-label="Weekmail aan"></div>
+  <div class="field"><label for="mNaam">Hoe mogen we je noemen? (mag leeg)</label><input type="text" id="mNaam" maxlength="40" autocomplete="given-name" value="${esc(MAIL.naam||'')}"></div>
+  <div class="mailsum"><b>Jouw basis</b><br>${doel}<br>${S.persons} ${S.persons===1?'persoon':'personen'}${ex?' · '+esc(ex):''}<br><button class="link" type="button" id="mGoal">Doel wijzigen</button> · <button class="link" type="button" id="mPref">Personen, uitsluitingen en dag</button></div>
+  <div class="stick"><button class="btn" type="button" id="mSave">Bewaar</button>${MAIL.aan&&!MAIL.nieuw?'<button class="btn ghost" type="button" id="mNu">Stuur me nu deze week</button>':''}</div>
+  <p class="note">We bewaren alleen wat nodig is voor je mail: je dagdoel, aantal personen, wat je niet eet en je maildag. Geen gewicht of vetpercentage. Uitschrijven kan altijd, hier of met één klik in de mail. Eetdeeën geeft receptideeën, geen medisch of persoonlijk voedingsadvies.</p>`);
+  $('#mGoal').onclick=openGoal;$('#mPref').onclick=openPrefs;
+  if($('#mNu'))$('#mNu').onclick=()=>{dlg.close();mailNu()};
+  $('#mSave').onclick=async()=>{const aan=$('#mAan').checked,eerst=aan&&(!MAIL.aan||MAIL.nieuw);MAIL.naam=$('#mNaam').value;const b=$('#mSave');b.disabled=true;
+    try{const v={...mailVelden(),aan};const{error}=MAIL.nieuw?await SB.from('weekmail').insert({email:MAILEMAIL,...v}):await SB.from('weekmail').update(v).eq('email',MAILEMAIL);
+      if(error)throw error;MAIL.aan=aan;MAIL.nieuw=false;dlg.close();renderAll();
+      if(eerst)mailNu();else toast(aan?'Bewaard.':'Je krijgt geen weekmail meer.')}catch(e){b.disabled=false;toast('Bewaren lukte niet. Probeer het opnieuw.')}}}
+
 renderAll();
+mailLoad();
 if(!S.onb)setTimeout(()=>openOnb(0),400);

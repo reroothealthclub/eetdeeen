@@ -20,6 +20,7 @@
   const sb = window.supabase.createClient(C.url, C.key, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' }
   });
+  window.EETDEEEN_SB = sb;   // voor de weekmail-instelling in de app (zelfde sessie, geen geheime sleutel)
   window.EETDEEEN_UITLOGGEN = async () => { try { await sb.auth.signOut(); } finally { location.replace(location.pathname); } };
   document.querySelectorAll('[data-uitloggen]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); window.EETDEEEN_UITLOGGEN(); }));
 
