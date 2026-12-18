@@ -14,8 +14,8 @@ window.EETDEEEN = {
   checkout: {
     base: 'https://checkout.rerootcoaching.com/checkout/lid-van-de-club-eetdeeen'
   },
-  /* UIT. Alleen op true zetten na expliciet akkoord van de eigenaar voor de livegang. */
-  checkoutLive: false,
+  /* AAN sinds 18-12-2026, op expliciet akkoord van de eigenaar. Op false zetten = betaalknop meteen uit. */
+  checkoutLive: true,
   legalEntity: 'Reroot Coaching',
   /* Bedrijfsgegevens voor voorwaarden, privacy en footer. Leeg = zichtbaar invulvak. */
   company: {

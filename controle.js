@@ -25,9 +25,10 @@ function controle(SITE) {
   const vrij = R.filter(r => r.free).length, lek = R.filter(r => !r.free && (r.st || r.ing || r.tip));
   if (vrij !== 12) f('verwacht 12 gratis recepten, gevonden ' + vrij);
   if (lek.length) f('bereiding van betaalde recepten publiek: ' + lek.map(r => r.id).join(', '));
-  // 3. Betaling blijft uit tot de eigenaar akkoord geeft
+  // 3. Betaalknop: live sinds 18-12-2026 (akkoord eigenaar). Alleen de vaste checkoutlink, nooit een preview- of testlink.
   const cfg = fs.readFileSync(path.join(SITE, 'config.js'), 'utf8');
-  if (!/checkoutLive:\s*false/.test(cfg)) f('checkoutLive staat niet op false (livegang alleen met akkoord van de eigenaar)');
+  if (/test_token|testmodepp|[?&]preview=/i.test(cfg)) f('preview- of testlink in config.js');
+  if (!/base:\s*'https:\/\/checkout\.rerootcoaching\.com\/checkout\/lid-van-de-club-eetdeeen'/.test(cfg)) f('checkoutlink in config.js klopt niet');
   // 4. Geen geheime sleutels
   for (const p of tekst) {
     const s = fs.readFileSync(p, 'utf8');
