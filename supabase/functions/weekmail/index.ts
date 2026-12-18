@@ -6,6 +6,8 @@
 //   POST ?actie=nu         door een ingelogd lid (Authorization: Bearer <haar sessie>): stuurt haar het menu van deze
 //                          week, meteen. Hoogstens één keer per 10 minuten.
 //   GET/POST ?uit=<token>  uitschrijven met één klik (link in de mail).
+//   GET/POST ?startuit=<t> geen startmails meer (link in de startmails).
+//   De uurlijkse ronde stuurt ook de startmails: dag 1, 3 en 5 na de start van een nieuw lid, vanaf 9 uur (tabel "startmails").
 //
 // Veiligheid:
 //   * De Brevo-sleutel staat alleen op de server (secret BREVO_API_KEY). Er gaat nooit een sleutel naar de browser.
@@ -186,6 +188,70 @@ Eetdeeën is een merk van Reroot Coaching.
   return { onderwerp, html, tekst };
 }
 
+/* ---------- startmails: 3 mails in de eerste week van een nieuw lid (dag 1, 3 en 5) ---------- */
+const DAGNAAM = ['maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
+/* o: { dag: 1|3|5, weekmailAan: bool, maildag: 0-6, site, uitschrijven } */
+function maakStartMail(o) {
+  const F = "font-family:Helvetica,Arial,sans-serif", S = "font-family:Georgia,'Times New Roman',serif", site = o.site;
+  const knop = (tekst, url) => `<div style="padding:8px 0 4px"><a href="${url}" style="display:inline-block;background:#4a1d2c;color:#ffffff;text-decoration:none;${F};font-size:15px;font-weight:bold;padding:13px 26px;border-radius:999px">${tekst}</a></div>`;
+  const p = t => `<p style="${F};font-size:16px;line-height:1.6;color:#3b1824;margin:0 0 16px">${t}</p>`;
+  const lijst = items => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 18px">${items.map(([kop, tekst], i) =>
+    `<tr><td valign="top" style="${S};font-style:italic;font-size:26px;color:#b45a6c;width:38px;padding:6px 0">${i + 1}</td><td style="padding:8px 0;border-bottom:1px solid #f3e6e1"><div style="${F};font-size:16px;font-weight:bold;color:#3b1824">${kop}</div><div style="${F};font-size:15px;line-height:1.5;color:#6b4a53;margin-top:3px">${tekst}</div></td></tr>`).join('')}</table>`;
+  const zetAan = `<div style="background:#f6ece8;border-radius:16px;padding:18px 20px;margin:8px 0 18px">${p('<b>Je weekmail staat nog uit.</b> Log in op de ledenpagina en tik bovenaan op <b>Zet aan</b>. Je menu en boodschappenlijst komen dan meteen in je mailbox.')}${knop('Zet je weekmail aan', site + '/leden/')}</div>`;
+  const md = DAGNAAM[o.maildag ?? 6];
+  let onderwerp, voor, kop, inhoud;
+
+  if (o.dag === 1 && !o.weekmailAan) {
+    onderwerp = 'Je eerste weekmenu wacht op je 📬'; voor = 'Zet je weekmail aan en je menu komt meteen in je mailbox.';
+    kop = 'Welkom bij <i style="color:#b45a6c">Eetdeeën</i>';
+    inhoud = p('Fijn dat je er bent! Het handigste aan Eetdeeën: elke week je menu en je boodschappenlijst in je mailbox, op jouw basis. Jij kiest, wij zetten het op mail. Dat staat nog niet aan, en het duurt maar een minuutje:')
+      + lijst([['Log in op de ledenpagina', 'Met het e-mailadres van je bestelling. Je krijgt een code per mail, een wachtwoord heb je niet nodig.'],
+               ['Tik bovenaan op Zet aan', 'Kies hoe we je mogen noemen. Je doel, het aantal personen en wat je niet eet neemt de mail over.'],
+               ['Kijk in je mailbox', 'Je menu en boodschappenlijst voor deze week komen meteen binnen. Daarna elke week op de dag die jij kiest.']])
+      + knop('Zet je weekmail aan', site + '/leden/');
+  } else if (o.dag === 1) {
+    onderwerp = 'Je weekmenu is van jou: 3 tips'; voor = 'Zo maak je je weekmenu helemaal van jou.';
+    kop = 'Welkom bij <i style="color:#b45a6c">Eetdeeën</i>';
+    inhoud = p(`Fijn dat je er bent! Je weekmail staat aan: elke ${md} krijg je een nieuw menu met je boodschappenlijst. Zo maak je het helemaal van jou:`)
+      + lijst([['Wissel een gerecht', 'Geen zin in iets? Tik in je week op het gerecht en kies een ander idee. Je boodschappenlijst past zich vanzelf aan.'],
+               ['Kook je voor meer of minder mensen?', 'Pas het aantal personen aan bij het belletje bovenaan. Je boodschappenlijst rekent mee.'],
+               ['Vink af in de winkel', 'Open je boodschappenlijst op je gsm en vink af terwijl je winkelt. Alles staat per afdeling.']])
+      + knop('Open je week', site + '/leden/');
+  } else if (o.dag === 3) {
+    onderwerp = 'Kook je vanavond? Zo gaat het nog vlotter'; voor = 'Drie handigheidjes die je misschien nog niet kende.';
+    kop = 'Drie <i style="color:#b45a6c">handigheidjes</i>';
+    inhoud = p('Je bent een paar dagen bezig. Misschien kende je deze nog niet:')
+      + lijst([['Kookmodus', 'Open een recept en kook stap voor stap mee, groot en goed leesbaar op je gsm.'],
+               ['Zoek op wat je nog in huis hebt', 'Typ een ingrediënt in de zoekbalk, bijvoorbeeld courgette of kikkererwten, en je ziet wat je ermee kunt maken.'],
+               ['Bewaar wat je lekker vond', 'Zet een recept bij je favorieten, dan vind je het snel terug.']])
+      + (o.weekmailAan ? knop('Open je week', site + '/leden/') : zetAan);
+  } else {
+    onderwerp = 'Hoe smaakt het tot nu toe?'; voor = 'Eén zin terug is genoeg. We lezen alles.';
+    kop = 'Mogen we je <i style="color:#b45a6c">iets vragen?</i>';
+    inhoud = p('Je gebruikt Eetdeeën nu een paar dagen. We willen het elke week een beetje beter maken, en daarvoor horen we graag van jou:')
+      + `<div style="${S};font-size:22px;line-height:1.35;color:#3b1824;border-left:3px solid #b45a6c;padding:4px 0 4px 16px;margin:0 0 18px">Wat vind je goed, en wat mist er nog?</div>`
+      + p('Antwoord gewoon op deze mail. Eén zin is genoeg, eerlijk mag.')
+      + (o.weekmailAan ? p(`Je volgende weekmenu komt ${md} in je mailbox.`) : zetAan);
+  }
+
+  const html = `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(onderwerp)}</title></head>
+<body style="margin:0;padding:0;background:#f6ece8"><div style="display:none;max-height:0;overflow:hidden">${esc(voor)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6ece8"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%">
+<tr><td style="padding:8px 4px 20px;${S};font-size:26px;color:#3b1824">Eet<i style="color:#b45a6c">deeën</i></td></tr>
+<tr><td style="background:#ffffff;border-radius:20px;border:1px solid #f0e2dc;padding:30px 28px 22px">
+<div style="${S};font-size:32px;line-height:1.15;color:#3b1824;margin:0 0 18px">${kop}</div>${inhoud}
+<p style="${F};font-size:15px;line-height:1.5;color:#3b1824;margin:18px 0 0">Smakelijk!<br><span style="${S};font-style:italic;font-size:18px;color:#b45a6c">Eetdeeën</span></p>
+</td></tr>
+<tr><td style="padding:18px 6px 30px;${F};font-size:12px;line-height:1.5;color:#7e5f67">
+Je krijgt deze mail omdat je net lid bent van Eetdeeën: 3 korte mails in je eerste week. <a href="${o.uitschrijven}" style="color:#7e5f67">Geen startmails meer</a><br>
+Inspiratie, geen medisch of persoonlijk voedingsadvies.<br>Eetdeeën is een merk van Reroot Coaching.
+</td></tr></table></td></tr></table></body></html>`;
+  const tekst = (kop + '\n\n' + inhoud).replace(/<br>/g, '\n').replace(/<\/(p|div|tr)>/g, '\n').replace(/<a [^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g, '$2: $1').replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n').trim()
+    + `\n\nGeen startmails meer: ${o.uitschrijven}\nInspiratie, geen medisch of persoonlijk voedingsadvies.`;
+  return { onderwerp, html, tekst };
+}
+
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 const SITE = "https://www.eetdeeen.com";
@@ -226,13 +292,13 @@ async function actieveLeden(emails: string[]) {
 const voorkeurVan = (w: any) => ({ doel: w.doel ?? null, personen: w.personen ?? 2, excl: w.excl ?? [] });
 
 // ---------- versturen via Brevo ----------
-async function verstuur(naar: string, mail: { onderwerp: string; html: string; tekst: string }, uitUrl: string) {
+async function verstuur(naar: string, mail: { onderwerp: string; html: string; tekst: string }, uitUrl: string, tag = "weekmail") {
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": env("BREVO_API_KEY"), "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
       sender: { name: "Eetdeeën", email: AFZENDER }, to: [{ email: naar }], replyTo: { email: "eetdeeen@outlook.com", name: "Eetdeeën" },
-      subject: mail.onderwerp, htmlContent: mail.html, textContent: mail.tekst, tags: ["weekmail"],
+      subject: mail.onderwerp, htmlContent: mail.html, textContent: mail.tekst, tags: [tag],
       headers: { "List-Unsubscribe": `<${uitUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
     }),
   });
@@ -273,6 +339,39 @@ async function ronde() {
   return { verstuurd: n, week: ymd(doelweek), details: uit };
 }
 
+// ---------- startmails: dag 1, 3 en 5 na de start van een nieuw lid, vanaf 9 uur ----------
+async function startRonde() {
+  const { uur, vandaag } = brussel();
+  if (uur < 9) return { verstuurd: 0, reden: "nog geen 9 uur in Brussel" };
+  const sinds = new Date(vandaag.getTime() - 8 * 864e5).toISOString();
+  const { data, error } = await db.from("leden").select("email,status,geldig_tot,aangemaakt").in("status", ["proef", "actief"]).gte("aangemaakt", sinds);
+  if (error) throw new Error("leden lezen: " + error.message);
+  const uit: string[] = []; let n = 0;
+  for (const l of data ?? []) {
+    if (n >= MAX_PER_RONDE) break;
+    if (l.geldig_tot && l.geldig_tot < ymd(vandaag)) continue;
+    const dag = Math.round((vandaag.getTime() - brussel(new Date(l.aangemaakt)).vandaag.getTime()) / 864e5);
+    const k = [5, 3, 1].find(x => dag >= x && dag <= x + 1);   // een dag speling, nooit oude mails inhalen
+    if (!k) continue;
+    await db.from("startmails").upsert({ email: l.email }, { onConflict: "email", ignoreDuplicates: true });
+    const { data: rij } = await db.from("startmails").select("*").eq("email", l.email).maybeSingle();
+    if (!rij || rij.uit || rij["d" + k]) continue;
+    const { data: claim } = await db.from("startmails").update({ ["d" + k]: new Date().toISOString() }).eq("email", l.email).or(`d${k}.is.null`).select("email");
+    if (!claim?.length) continue;
+    try {
+      const { data: w } = await db.from("weekmail").select("aan,dag").eq("email", l.email).maybeSingle();
+      const uitUrl = `${FUNC}?startuit=${rij.token}`;
+      const mail = maakStartMail({ dag: k, weekmailAan: !!w?.aan, maildag: w?.dag ?? 6, site: SITE, uitschrijven: uitUrl });
+      await verstuur(l.email, mail, uitUrl, "startmail");
+      n++; uit.push(`${l.email}: dag ${k} verstuurd`);
+    } catch (e) {
+      await db.from("startmails").update({ ["d" + k]: null }).eq("email", l.email);
+      uit.push(`${l.email}: dag ${k} MISLUKT ${(e as Error).message}`);
+    }
+  }
+  return { verstuurd: n, details: uit };
+}
+
 // ---------- "stuur me nu mijn menu" door een ingelogd lid ----------
 async function nu(req: Request) {
   const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
@@ -291,11 +390,13 @@ async function nu(req: Request) {
 }
 
 // ---------- uitschrijven ----------
-async function uitschrijven(token: string, bevestigd: boolean) {
-  const geldig = /^[0-9a-f-]{36}$/i.test(token);
-  if (!bevestigd) return pagina(geldig ? `<p style="font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5">Wil je geen weekmail meer ontvangen? Je lidmaatschap blijft gewoon lopen.</p><form method="post"><button style="font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;background:#4a1d2c;color:#fff;border:0;border-radius:999px;padding:12px 24px;cursor:pointer">Ja, geen weekmail meer</button></form>` : "");
-  const ok = geldig && !!(await db.from("weekmail").update({ aan: false }).eq("token", token).select("email")).data?.length;
-  const tekst = ok ? "Je krijgt geen weekmail meer. Je lidmaatschap blijft gewoon lopen. Je kan de weekmail altijd opnieuw aanzetten op de ledenpagina."
+async function uitschrijven(token: string, bevestigd: boolean, start = false) {
+  const geldig = /^[0-9a-f-]{36}$/i.test(token), wat = start ? "startmails" : "weekmail";
+  if (!bevestigd) return pagina(geldig ? `<p style="font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5">Wil je geen ${wat} meer ontvangen? Je lidmaatschap blijft gewoon lopen.</p><form method="post"><button style="font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;background:#4a1d2c;color:#fff;border:0;border-radius:999px;padding:12px 24px;cursor:pointer">Ja, geen ${wat} meer</button></form>` : "");
+  const ok = geldig && !!(start ? await db.from("startmails").update({ uit: true }).eq("token", token).select("email")
+    : await db.from("weekmail").update({ aan: false }).eq("token", token).select("email")).data?.length;
+  const tekst = ok ? (start ? "Je krijgt geen startmails meer. Je lidmaatschap en je weekmail lopen gewoon door."
+      : "Je krijgt geen weekmail meer. Je lidmaatschap blijft gewoon lopen. Je kan de weekmail altijd opnieuw aanzetten op de ledenpagina.")
     : "Deze link werkt niet (meer). Je kan de weekmail uitzetten op de ledenpagina.";
   return pagina(`<p style="font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5">${tekst}</p>`);
 }
@@ -307,11 +408,12 @@ function pagina(inhoud: string) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  const url = new URL(req.url), actie = url.searchParams.get("actie"), token = url.searchParams.get("uit");
+  const url = new URL(req.url), actie = url.searchParams.get("actie"), token = url.searchParams.get("uit"), startToken = url.searchParams.get("startuit");
   try {
     if (token) return await uitschrijven(token, req.method === "POST");
+    if (startToken) return await uitschrijven(startToken, req.method === "POST", true);
     if (req.method !== "POST") return json({ fout: "niet gevonden" }, 404);
-    if (actie === "ronde") return json(await ronde());
+    if (actie === "ronde") { const week = await ronde(); const start = await startRonde(); return json({ ...week, start }); }
     if (actie === "nu") return await nu(req);
     return json({ fout: "onbekende actie" }, 400);
   } catch (e) {

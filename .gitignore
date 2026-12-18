@@ -3,6 +3,8 @@
 !supabase/01-schema.sql
 !supabase/02-plugandpay.sql
 !supabase/04-test.sql
+!supabase/05-weekmail.sql
+!supabase/06-startmails.sql
 data.js
 recipes.js
 *.env
