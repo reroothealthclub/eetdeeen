@@ -14,7 +14,8 @@
 //   * Alleen leden met een geldig lidmaatschap in "leden" krijgen een mail. Een Reroot-abonnement telt niet.
 //   * De functie leest de recepten met de service-sleutel van de server; die verlaat de server nooit.
 //
-// Geheimen (Supabase > Edge Functions > Secrets): BREVO_API_KEY. Optioneel WEEKMAIL_AFZENDER (standaard weekmenu@eetdeeen.com).
+// Geheimen (Supabase > Edge Functions > Secrets): BREVO_API_KEY. Optioneel WEEKMAIL_AFZENDER (standaard weekmenu@eetdeeen.com)
+//   en WEEKMAIL_ANTWOORD: waar antwoorden op de mails heen gaan (standaard eetdeeen@outlook.com; staat niet in de code).
 // SUPABASE_URL en SUPABASE_SERVICE_ROLE_KEY zet Supabase zelf. "Verify JWT" staat uit: de functie controleert zelf.
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -257,6 +258,7 @@ const env = (k: string) => Deno.env.get(k) ?? "";
 const SITE = "https://www.eetdeeen.com";
 const FUNC = env("SUPABASE_URL") + "/functions/v1/weekmail";
 const AFZENDER = env("WEEKMAIL_AFZENDER") || "weekmenu@eetdeeen.com";
+const ANTWOORD = env("WEEKMAIL_ANTWOORD") || "eetdeeen@outlook.com";
 const MAX_PER_RONDE = 250;   // Brevo gratis: 300 mails per dag
 const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
 
@@ -297,7 +299,7 @@ async function verstuur(naar: string, mail: { onderwerp: string; html: string; t
     method: "POST",
     headers: { "api-key": env("BREVO_API_KEY"), "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
-      sender: { name: "Eetdeeën", email: AFZENDER }, to: [{ email: naar }], replyTo: { email: "eetdeeen@outlook.com", name: "Eetdeeën" },
+      sender: { name: "Eetdeeën", email: AFZENDER }, to: [{ email: naar }], replyTo: { email: ANTWOORD, name: "Eetdeeën" },
       subject: mail.onderwerp, htmlContent: mail.html, textContent: mail.tekst, tags: [tag],
       headers: { "List-Unsubscribe": `<${uitUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
     }),
