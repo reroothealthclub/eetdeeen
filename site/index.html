@@ -332,7 +332,7 @@ footer .logo i{color:#e6a3b0}
 .xmas .star{position:absolute;fill:#e6a3b0;opacity:.5}
 /* season */
 .season{background:var(--blush)}
-.months{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:26px 0 34px;scroll-snap-type:x proximity}
+.months{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:6px;margin:26px 0 34px;scroll-snap-type:x proximity}.months::-webkit-scrollbar{display:none}
 .months button{flex:none;min-height:44px;min-width:58px;padding:0 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ink) 20%,transparent);background:transparent;cursor:pointer;scroll-snap-align:start}
 .months button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .season .cols{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,80px)}
@@ -423,7 +423,7 @@ footer .base{border-top:1px solid #6e3a4a;margin-top:34px;padding-top:20px;width
 .bigsearch:focus-within{box-shadow:0 0 0 2px var(--rose),0 14px 40px rgb(59 24 36 / .12)}
 .bigsearch .btn{min-height:50px}
 @media(max-width:480px){.bigsearch .btn{padding:0 16px}.bigsearch{padding-left:14px}}
-.sugg{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;list-style:none;margin:0;padding:8px;background:var(--bg);border-radius:22px;box-shadow:0 20px 50px rgb(59 24 36 / .18);max-height:min(420px,60vh);overflow:auto}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;list-style:none;margin:0;padding:8px;background:var(--bg);border-radius:22px;box-shadow:0 20px 50px rgb(59 24 36 / .18);max-height:min(420px,60vh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .sugg[hidden]{display:none}
 .sugg li{display:flex;align-items:center;gap:14px;padding:8px 12px 8px 8px;border-radius:16px;cursor:pointer}
 .sugg li[aria-selected=true],.sugg li:hover{background:var(--blush)}
@@ -478,7 +478,7 @@ footer .base{border-top:1px solid #6e3a4a;margin-top:34px;padding-top:20px;width
 .tour{position:fixed;right:18px;bottom:18px;z-index:45;width:min(380px,calc(100vw - 36px));background:var(--bg);border-radius:26px;overflow:hidden;box-shadow:0 24px 60px rgb(40 14 24 / .3)}
 .tour[hidden]{display:none}
 .tour .tp{position:relative;aspect-ratio:16/10;background:var(--blush)}
-.tour .tp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.tour .tp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}.tour .tpx{position:absolute;left:58%;right:5%;top:40%;display:grid;gap:6px;pointer-events:none}.tour .tpx[hidden]{display:none}.tour .tsb{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;background:#fff;color:#3b1824;font-size:12px;line-height:1;box-shadow:0 6px 16px rgb(59 24 36 / .18)}.tour .tsb svg{width:13px;flex:none;fill:none;stroke:#b45a6c;stroke-width:2.4;stroke-linecap:round}.tour .tsb i{width:1.5px;height:12px;margin-left:-3px;background:#b45a6c;animation:tblink 1s steps(1) infinite}.tour .tsg{display:grid;gap:2px;padding:6px;border-radius:12px;background:rgb(255 255 255 / .92);box-shadow:0 6px 16px rgb(59 24 36 / .14)}.tour .tsg b{font-weight:400;font-size:11px;line-height:1.2;color:#3b1824;padding:4px 6px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tour .tsg b:first-child{background:#f2dfd8}@keyframes tblink{50%{opacity:0}}@media(prefers-reduced-motion:reduce){.tour .tsb i{animation:none}}
 .tour .tx{padding:18px 22px 20px}
 .tour .tx h3{font-size:26px;margin:0 0 6px}
 .tour .tx p{margin:0 0 14px;color:var(--mute);font-size:16px}
@@ -700,6 +700,26 @@ details::details-content{block-size:0;overflow:hidden;transition:block-size .45s
 details[open]::details-content{block-size:auto}
 #weekTxt b,.count b,#pn{display:inline-block}
 .week div{transition:background .3s,border-color .3s,color .3s}
+/* scrollen: rustige schuifbalk, geen doorscrollen achter pop-ups */html{scrollbar-color:color-mix(in srgb,var(--ink) 26%,transparent) transparent}html:has(dialog[open]){overflow:hidden}dialog{overscroll-behavior:contain;scrollbar-width:thin}/* word-lid pop-up */
+#joinpop{max-width:min(720px,calc(100vw - 24px));overflow:hidden}
+#joinpop .jp{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+#joinpop .jpic{position:relative;min-height:100%;background:var(--blush)}
+#joinpop .jpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+#joinpop .jpic .ai{position:absolute;left:10px;bottom:10px;font-size:11px;padding:3px 9px;border-radius:999px;background:rgb(252 248 246 / .85);color:#3b1824}
+#joinpop .jtx{padding:34px clamp(22px,4vw,40px) 30px}
+#joinpop .kick{margin:0 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--rose)}
+#joinpop h2{margin:0 0 12px;font-size:clamp(26px,3.4vw,34px);line-height:1.15}
+#joinpop ul{list-style:none;margin:0 0 18px;padding:0}
+#joinpop li{position:relative;padding-left:26px;margin:6px 0;line-height:1.45}
+#joinpop li::before{content:"";position:absolute;left:0;top:.42em;width:14px;height:14px;border-radius:50%;background:var(--rose)}
+#joinpop .pr{margin:0 0 16px;font-size:15px;color:var(--mute)}
+#joinpop .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#joinpop .later{min-height:46px;padding:0 18px;border:0;background:transparent;color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer;font:inherit}
+#joinpop .fine{margin:14px 0 0;font-size:13px;color:var(--mute)}
+#joinpop[open]{animation:jpIn .5s var(--eo,ease)}
+@keyframes jpIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@media(max-width:620px){#joinpop{margin:auto auto 12px}#joinpop .jp{grid-template-columns:minmax(0,1fr)}#joinpop .jpic{height:170px;min-height:0}#joinpop .jtx{padding-top:22px}}
+@media(prefers-reduced-motion:reduce){#joinpop[open]{animation:none}}
 </style>
 </head>
 <body>
@@ -1041,6 +1061,24 @@ details[open]::details-content{block-size:auto}
 </footer>
 
 <dialog id="dlg" aria-labelledby="dTitle"><div id="dBody" style="position:relative"></div></dialog>
+<dialog id="joinpop" aria-labelledby="jpT">
+  <div class="jp">
+    <div class="jpic"><img src="images/noor-portret.jpg" alt="" loading="lazy" width="640" height="800"><span class="ai">Sfeerbeeld gemaakt met AI</span></div>
+    <div class="jtx">
+      <button class="close x" type="button" data-jp="x" aria-label="Sluiten">×</button>
+      <p class="kick">Word lid van de club</p>
+      <h2 id="jpT">Elke week weten wat je kookt</h2>
+      <ul>
+        <li>Alle <span data-n>120</span> recepten, met foto en voedingswaarden</li>
+        <li>Een weekmenu met boodschappenlijst</li>
+        <li>Noor, je AI-gids, om recepten te ruilen</li>
+      </ul>
+      <p class="pr">Probeer <span data-trial>7</span> dagen voor €0,02. Daarna €79 per jaar of €7,99 per maand. Opzeggen kan altijd.</p>
+      <div class="acts"><a class="btn" id="jpGo" href="#lid">Start 7 dagen voor €0,02</a><button class="later" type="button" data-jp="later">Eerst rondkijken</button></div>
+      <p class="fine">Inspiratie, geen medisch of persoonlijk voedingsadvies.</p>
+    </div>
+  </div>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 <button class="totop" type="button" id="toTop" aria-label="Terug naar boven" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 <button class="fab" type="button" id="fab" data-tour="0" aria-label="Rondleiding met Noor"><img src="images/noor-avatar.jpg" alt="" width="44" height="44"><span>Rondleiding</span></button>
@@ -1050,7 +1088,7 @@ details[open]::details-content{block-size:auto}
 </div>
 <div class="tour" id="tour" role="dialog" aria-live="polite" aria-labelledby="tourT" hidden>
   <button class="x" type="button" id="tourx" aria-label="Rondleiding sluiten">×</button>
-  <div class="tp"><img id="tourImg" src="images/noor-welkom.jpg" alt=""><span class="aitag">AI-beeld</span></div>
+  <div class="tp"><img id="tourImg" src="images/noor-welkom.jpg" alt=""><div class="tpx" id="tourX" aria-hidden="true" hidden><span class="tsb"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>witloof<i></i></span><span class="tsg"><b>Witloofsalade</b><b>Witloof uit de oven</b></span></div><span class="aitag">AI-beeld</span></div>
   <div class="tx"><h3 id="tourT"></h3><p id="tourP"></p>
     <div class="nav"><span class="dots" id="tourDots"></span><button type="button" id="tourPrev">Vorige</button><button class="go" type="button" id="tourNext">Volgende</button></div>
   </div>
@@ -1357,7 +1395,7 @@ let ts=-1,spotEl=null;
 function tourShow(i){
   const prev=ts,opening=$('#tour').hidden;ts=i;const [sel,img,t,p]=TOUR[i];
   $('#hello').hidden=true;$('#fab').hidden=true;$('#tour').hidden=false;
-  $('#tourImg').src='images/'+img+'.jpg';$('#tourT').textContent=t;$('#tourP').textContent=p;
+  $('#tourImg').src='images/'+img+'.jpg';$('#tourX').hidden=img!=='noor-wijst';$('#tourT').textContent=t;$('#tourP').textContent=p;
   if(!opening&&!RM&&prev!==i){const dir=i>prev?1:-1;$('#tourImg').animate([{opacity:.15,transform:'scale(1.07)'},{opacity:1,transform:'none'}],{duration:520,easing:EO});[$('#tourT'),$('#tourP')].forEach((el,k)=>el.animate([{opacity:0,transform:`translateX(${dir*18}px)`,filter:'blur(3px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:420,delay:k*50,easing:EO,fill:'backwards'}))}
   $('#tourDots').innerHTML=TOUR.map((s,k)=>`<button type="button" class="${k===i?'on':''}" data-tour="${k}" aria-label="Stap ${k+1}: ${esc(s[2])}"${k===i?' aria-current="step"':''}></button>`).join('');
   $('#tourPrev').hidden=i===0;const nt=i===TOUR.length-1?'Klaar':'Volgende';if($('#tourNext').textContent!==nt){opening?$('#tourNext').textContent=nt:swapText($('#tourNext'),nt)}
@@ -1504,6 +1542,23 @@ $('#join').addEventListener('click',e=>{if(!CFG.checkoutLive){e.preventDefault()
 {const C=CFG.company||{},L={name:'naam onderneming',address:'adres',kbo:'ondernemingsnummer',email:'e-mailadres'};
   document.querySelectorAll('[data-co]').forEach(el=>{const k=el.dataset.co,v=C[k];if(v){if(k==='email'){el.innerHTML='';const a=document.createElement('a');a.href='mailto:'+v;a.textContent=v;el.append(a)}else el.textContent=v}else el.innerHTML='<span class="blank'+(el.closest('footer')?' dark':'')+'">'+L[k]+'</span>'});
   document.querySelectorAll('[data-mail]').forEach(a=>{if(C.email)a.href='mailto:'+C.email;else a.href='voorwaarden.html'})}
+/* word-lid pop-up: hooguit één keer per 7 dagen, nooit tijdens de rondleiding, een recept of bij leden */
+{const jp=$('#joinpop'),KEY='ed-joinpop',WEEK=7*864e5;let armed=false,t0=Date.now(),shown=false;
+ const last=()=>{try{return +localStorage.getItem(KEY)||0}catch(e){return 0}};
+ const member=()=>{try{return Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(e){return false}};
+ const busy=()=>ts>=0||!$('#hello').hidden||$('#dlg').open||document.querySelector('dialog[open]');
+ const lidInView=()=>{const b=$('#lid').getBoundingClientRect();return b.top<innerHeight&&b.bottom>0};
+ const open=()=>{if(shown||busy()||lidInView())return;shown=true;try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}
+   const go=$('#jpGo');go.href=(window.EETDEEEN&&EETDEEEN.checkoutLive&&EETDEEEN.checkout&&EETDEEEN.checkout.base)||'#lid';
+   jp.querySelectorAll('[data-n]').forEach(e=>e.textContent=R.length);jp.showModal()};
+ const shut=()=>{if(jp.open)jp.close()};
+ if(!member()&&Date.now()-last()>WEEK&&!/[?&]nopop/.test(location.search)){
+   const tick=()=>{if(shown)return;const read=scrollY/(document.documentElement.scrollHeight-innerHeight||1);if(Date.now()-t0>40000&&read>.3)open()};
+   addEventListener('scroll',tick,{passive:true});setInterval(tick,5000);
+   document.addEventListener('mouseout',e=>{if(!e.relatedTarget&&e.clientY<=0&&Date.now()-t0>15000&&matchMedia('(pointer:fine)').matches)open()});}
+ jp.addEventListener('click',e=>{const b=e.target.closest('[data-jp]');if(b){shut();return}if(e.target===jp)shut();if(e.target.closest('#jpGo')&&$('#jpGo').getAttribute('href')==='#lid')shut()});
+}
+
 settle();
 if(!RM){
   document.querySelectorAll('h1,section h2').forEach(splitWords);

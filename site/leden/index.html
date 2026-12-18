@@ -311,7 +311,7 @@ dialog::backdrop{background:rgb(29 17 21 / .5);backdrop-filter:blur(3px)}
 .cal button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center}
 .cal button svg{width:22px;height:22px;flex:none;color:var(--rose)}
 .cal button span{display:grid}.cal button small{color:var(--mute);font-size:12.5px}
-</style>
+/* scrollen: rustige schuifbalk, geen doorscrollen achter pop-ups */html{scrollbar-color:color-mix(in srgb,var(--ink) 26%,transparent) transparent}html:has(dialog[open]){overflow:hidden}dialog{overscroll-behavior:contain;scrollbar-width:thin}</style>
 </head>
 <body class="dicht">
 <style>

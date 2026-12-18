@@ -24,7 +24,7 @@ a{color:var(--rose)}
 .blank{display:inline-block;padding:0 8px;border-radius:6px;background:color-mix(in srgb,var(--rose) 18%,transparent);color:var(--rose);font-size:.92em}
 ul{padding-left:20px}
 .back{display:inline-block;margin-top:30px}
-</style>
+/* scrollen: rustige schuifbalk, geen doorscrollen achter pop-ups */html{scrollbar-color:color-mix(in srgb,var(--ink) 26%,transparent) transparent}html:has(dialog[open]){overflow:hidden}dialog{overscroll-behavior:contain;scrollbar-width:thin}</style>
 </head>
 <body>
 <div class="wrap">
