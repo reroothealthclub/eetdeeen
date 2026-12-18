@@ -2,3 +2,5 @@ User-agent: *
 Disallow: /leden/
 Disallow: /beheer/
 Disallow: /welkom.html
+
+Sitemap: https://www.eetdeeen.com/sitemap.xml
