@@ -441,12 +441,13 @@ function renderBanner(){
 
 /* --------- huishouden en voorkeuren --------- */
 const pGrid=()=>`<div class="pgrid" id="obP">${[1,2,3,4,5,6].map(n=>`<button type="button" data-pp="${n}" aria-pressed="${S.persons===n}"><b>${n}</b><span>${n===1?'alleen ik':n===2?'met z’n tweeën':'personen'}</span></button>`).join('')}</div>`;
-const xChips=()=>`<div class="chips2" id="obX">${EXCL.map(([k,n])=>`<button type="button" data-x="${k}" aria-pressed="${(S.excl||[]).includes(k)}">${n}</button>`).join('')}</div>`;
+const xChips=()=>`<div class="chips2" id="obX"><button type="button" data-xnone aria-pressed="${!(S.excl||[]).length}">Geen beperkingen</button>${EXCL.map(([k,n])=>`<button type="button" data-x="${k}" aria-pressed="${(S.excl||[]).includes(k)}">${n}</button>`).join('')}</div>`;
 const dChips=()=>`<div class="chips2" id="obD">${DAYS3.map(([i,n])=>`<button type="button" data-dd="${i}" aria-pressed="${S.planDay===i}">${n}</button>`).join('')}</div>`;
 function bindPrefs(after){
   const sh=$('#shBody');sh.onclick=e=>{
     const p=e.target.closest('[data-pp]');if(p){S.persons=+p.dataset.pp;save();sh.querySelectorAll('[data-pp]').forEach(b=>b.setAttribute('aria-pressed',b===p));return}
-    const x=e.target.closest('[data-x]');if(x){const k=x.dataset.x,on=!S.excl.includes(k);S.excl=on?[...S.excl,k]:S.excl.filter(v=>v!==k);save();x.setAttribute('aria-pressed',on);return}
+    const xn=e.target.closest('[data-xnone]');if(xn){S.excl=[];save();sh.querySelectorAll('[data-x]').forEach(b=>b.setAttribute('aria-pressed',false));xn.setAttribute('aria-pressed',true);return}
+    const x=e.target.closest('[data-x]');if(x){const k=x.dataset.x,on=!S.excl.includes(k);S.excl=on?[...S.excl,k]:S.excl.filter(v=>v!==k);save();x.setAttribute('aria-pressed',on);const nb=sh.querySelector('[data-xnone]');if(nb)nb.setAttribute('aria-pressed',!S.excl.length);return}
     const d=e.target.closest('[data-dd]');if(d){S.planDay=+d.dataset.dd;save();sh.querySelectorAll('[data-dd]').forEach(b=>b.setAttribute('aria-pressed',b===d));const c=$('#calP b');if(c)c.textContent=`Elke ${DAYN[S.planDay].toLowerCase()} om 19 uur`;return}
     if(after)after(e)}}
 /* vervang wat je niet eet in deze en volgende week, de rest blijft staan */
@@ -469,7 +470,7 @@ function openOnb(n){
   let body='';
   if(n===0)body=`<img class="av" src="../images/noor-avatar.jpg" alt="Noor"><h2>Hoi, ik ben Noor</h2><p>Ik stel drie korte vragen. Daarna staat je eerste week klaar, met boodschappenlijst.</p><p class="ai">Noor is de virtuele gids van Eetdeeën, gemaakt met AI.</p>`;
   if(n===1)body=`<h2>Voor hoeveel personen kook je?</h2><p>Je ingrediënten en je boodschappenlijst rekenen mee.</p>${pGrid()}`;
-  if(n===2)body=`<h2>Wat eet je liever niet?</h2><p>Kies wat past. Niets kiezen kan ook.</p>${xChips()}`;
+  if(n===2)body=`<h2>Wat eet je liever niet?</h2><p>Kies wat past, of tik op Geen beperkingen.</p>${xChips()}`;
   if(n===3)body=`<h2>Wanneer plan je je week?</h2><p>Op die dag zie je bovenaan een seintje: je volgende week staat dan al klaar.</p>${dChips()}`;
   if(n===4){planWeek(0,false);planWeek(1,false);S.onb=1;save();renderAll();const d=byId[week(0)[tIdx].d.id];
     body=`<h2>Je eerste week <em>staat klaar</em></h2><p>Vanavond op het menu:</p><button class="first" type="button" id="obTonight"><img src="${img(d.id)}" alt=""><span><b>${esc(d.t)}</b><span class="small">${d.min} min · ${d.kcal} kcal per portie</span></span></button><p class="small" style="margin:0 0 6px">Wil je ook een herinnering in je agenda?</p>${calHTML()}`}
