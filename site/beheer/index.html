@@ -60,7 +60,12 @@ svg text{font:12px Jost,sans-serif;fill:var(--mute)}
     <p class="muted" id="stand"></p>
     <div class="kpis" id="kpis"></div>
 
-    <h2>Laatste 60 dagen</h2>
+    <h2>Bezoekers, laatste 30 dagen</h2>
+    <div class="kpis" id="bzk" style="margin-top:0"></div>
+    <div class="card" style="margin-top:12px"><div id="bzg"></div><p class="muted" style="font-size:13px;margin:8px 0 0">Balk = bezoeken per dag. We tellen bezoeken, geen unieke personen: wie twee keer langskomt, telt twee keer.</p></div>
+    <div class="card" style="margin-top:12px"><table><thead><tr><th>Via</th><th class="n">Bezoeken</th><th class="n">Prijzen gezien</th><th class="n">Betaalknop</th></tr></thead><tbody id="bzb"></tbody></table></div>
+
+    <h2>Omzet, laatste 60 dagen</h2>
     <div class="card"><div id="grafiek"></div><p class="muted" style="font-size:13px;margin:8px 0 0">Balk = omzet per dag (betaald). Bolletje = nieuwe abonnementen.</p></div>
 
     <h2>Abonnementen</h2>
@@ -86,11 +91,26 @@ svg text{font:12px Jost,sans-serif;fill:var(--mute)}
   $('#fEmail').onsubmit=async e=>{e.preventDefault();email=$('#email').value.trim().toLowerCase();const{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
     if(error){$('#lfout').textContent='Dat lukte niet. Is dit een beheerdersadres?';return}$('#naar').textContent=email;$('#fEmail').hidden=true;$('#fCode').hidden=false;$('#lfout').textContent=''};
   $('#fCode').onsubmit=async e=>{e.preventDefault();const{data,error}=await sb.auth.verifyOtp({email,token:$('#code').value.replace(/\D/g,''),type:'email'});if(error||!data.session){$('#lfout').textContent='Code klopt niet of is verlopen.';return}start()};
+  function bezoekers(z){
+    if(z.error){$('#bzk').innerHTML='<p class="fout">De bezoekerscijfers konden niet geladen worden.</p>';return}
+    const Z=z.data||[],som=(f)=>Z.filter(f).reduce((t,r)=>t+(+r.aantal||0),0),is=s=>r=>r.soort===s;
+    const dag=n=>new Date(Date.now()-n*864e5).toLocaleDateString('sv-SE',{timeZone:'Europe/Brussels'});
+    const b=som(is('bezoek')),p=som(is('prijzen')),k=som(is('betaalknop'));
+    $('#bzk').innerHTML=[['hl',b,'bezoeken'],['',som(r=>r.soort==='bezoek'&&r.dag===dag(0)),'bezoeken vandaag'],['',som(is('pagina')),'pagina’s bekeken'],['',p,'keer prijzen gezien'],['',k,'keer op de betaalknop']].map(([c,v,t])=>`<div class="kpi ${c}"><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join('');
+    const D=[...Array(30)].map((_,i)=>{const d=dag(29-i);return[d,som(r=>r.soort==='bezoek'&&r.dag===d)]}),W=1000,H=140,mx=Math.max(1,...D.map(x=>x[1])),bw=W/30;
+    $('#bzg').innerHTML=`<svg viewBox="0 0 ${W} ${H+24}" width="100%" role="img" aria-label="Bezoeken per dag">`+D.map(([d,n],i)=>{const h=n/mx*(H-22);return `<rect x="${i*bw+2}" y="${H-h}" width="${bw-4}" height="${h}" rx="2" fill="#b45a6c"><title>${esc(dt(d))}: ${n}</title></rect>`+(n?`<text x="${i*bw+bw/2}" y="${H-h-5}" text-anchor="middle">${n}</text>`:'')}).join('')+`<line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="#ead6cf"/><text x="0" y="${H+18}">${esc(dt(D[0][0]))}</text><text x="${W}" y="${H+18}" text-anchor="end">vandaag</text></svg>`;
+    const N={instagram:'Instagram',facebook:'Facebook',youtube:'YouTube',whatsapp:'WhatsApp',google:'Google',zoekmachine:'Andere zoekmachine',mail:'Mail',rechtstreeks:'Rechtstreeks of onbekend',andere:'Andere website'};
+    $('#bzb').innerHTML=[...new Set(Z.map(r=>r.bron))].map(x=>[x,...['bezoek','prijzen','betaalknop'].map(s=>som(r=>r.bron===x&&r.soort===s))]).sort((a,c)=>c[1]-a[1]).map(([x,...n])=>`<tr><td>${esc(N[x]||x)}</td>${n.map(v=>`<td class="n">${v}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="4" class="muted">Nog geen bezoeken geteld.</td></tr>';
+  }
   async function start(){
     $('#uit').hidden=false;
     const{data:mag}=await sb.rpc('is_beheerder');if(!mag){toon('geen');return}
-    const[k,d,s,l]=await Promise.all([sb.from('verkoop_kpi').select('*').single(),sb.from('verkoop_per_dag').select('*'),
-      sb.from('abonnementen').select('*').order('gestart_op',{ascending:false}).limit(200),sb.from('webhook_log').select('*').order('ontvangen',{ascending:false}).limit(30)]);
+    try{localStorage.setItem('ed-niet-tellen','1')}catch(e){}   // eigen bezoeken op dit toestel niet meetellen
+    const van=new Date(Date.now()-29*864e5).toLocaleDateString('sv-SE',{timeZone:'Europe/Brussels'});
+    const[k,d,s,l,z]=await Promise.all([sb.from('verkoop_kpi').select('*').single(),sb.from('verkoop_per_dag').select('*'),
+      sb.from('abonnementen').select('*').order('gestart_op',{ascending:false}).limit(200),sb.from('webhook_log').select('*').order('ontvangen',{ascending:false}).limit(30),
+      sb.from('bezoek_dag').select('dag,soort,bron,aantal').gte('dag',van).limit(10000)]);
+    bezoekers(z);
     const K=k.data||{},conv=K.gestart_ouder_dan_8_dagen?Math.round(100*K.daarvan_betalend/K.gestart_ouder_dan_8_dagen)+'%':'–';
     $('#stand').textContent='Stand op '+new Date().toLocaleString('nl-BE',{dateStyle:'long',timeStyle:'short'})+'. Alleen echte (live) bestellingen.';
     $('#kpis').innerHTML=[['hl',K.leden_met_toegang,'leden met toegang'],['',K.in_proefperiode,'in proefperiode'],['',K.betalend,'betalend ('+(K.betalend_jaar||0)+' jaar, '+(K.betalend_maand||0)+' maand)'],
