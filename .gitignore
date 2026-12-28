@@ -5,6 +5,7 @@
 !supabase/04-test.sql
 !supabase/05-weekmail.sql
 !supabase/06-startmails.sql
+!supabase/07-bezoekers.sql
 data.js
 recipes.js
 *.env
