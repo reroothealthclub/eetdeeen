@@ -7,10 +7,10 @@ window.EETDEEEN = {
     yearly:  { label: 'Jaarlidmaatschap',  price: 79.00, per: 'jaar',  months: 12 },
     monthly: { label: 'Maandlidmaatschap', price: 7.99,  per: 'maand', months: 1 }
   },
-  defaultPlan: 'yearly',
+  defaultPlan: 'monthly',
   vatNote: 'Alle prijzen inclusief btw.',
   /* Eén permanente checkoutlink. Beide plannen staan in dezelfde Plug&Pay-checkout,
-     met het jaarplan standaard geselecteerd. Geen preview- of testlinks hier. */
+     met het maandplan standaard geselecteerd (in Plug&Pay ingesteld; houd dit gelijk aan defaultPlan). Geen preview- of testlinks hier. */
   checkout: {
     base: 'https://checkout.rerootcoaching.com/checkout/lid-van-de-club-eetdeeen'
   },

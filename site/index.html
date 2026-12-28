@@ -1087,7 +1087,7 @@ details[open]::details-content{block-size:auto}
         <li>Een weekmenu met boodschappenlijst</li>
         <li>Noor, je AI-gids, om recepten te ruilen</li>
       </ul>
-      <p class="pr">Probeer <span data-trial>7</span> dagen voor €0,02. Daarna €79 per jaar of €7,99 per maand. Opzeggen kan altijd.</p>
+      <p class="pr">Probeer <span data-trial>7</span> dagen voor €0,02. Daarna €7,99 per maand of €79 per jaar. Opzeggen kan altijd.</p>
       <div class="acts"><a class="btn" id="jpGo" href="#lid">Start 7 dagen voor €0,02</a><button class="later" type="button" data-jp="later">Eerst rondkijken</button></div>
       <p class="fine">Inspiratie, geen medisch of persoonlijk voedingsadvies.</p>
     </div>
@@ -1110,7 +1110,7 @@ details[open]::details-content{block-size:auto}
 <input type="file" id="file" accept="image/*" hidden>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></defs></svg>
 
-<script src="config.js?v=6"></script>
+<script src="config.js?v=7"></script>
 <script src="teller.js?v=1" defer></script>
 <script src="recipes-public.js?v=1"></script>
 <script src="macros.js?v=1"></script>
@@ -1530,14 +1530,14 @@ themeTiles();cards();shopList();week();seasonView();swapView();fromHash();loadPh
 /* motion setup */
 $('#avs').innerHTML=TOUR.map((s,i)=>`<button type="button" data-tour="${i}" data-tip="${esc(s[2])}" aria-label="Stap ${i+1}: ${esc(s[2])}" style="--i:${i}"><img src="images/t/${s[1]}.jpg" alt="" width="46" height="46" loading="lazy"></button>`).join('')+'<span class="lbl">8 stappen</span>';
 /* membership: every number comes from config.js */
-const CFG=window.EETDEEEN||{trialDays:7,plans:{yearly:{label:'Jaarlidmaatschap',price:79,per:'jaar',months:12},monthly:{label:'Maandlidmaatschap',price:7.99,per:'maand',months:1}},defaultPlan:'yearly',checkout:{},checkoutLive:false,legalEntity:'Reroot Coaching',vatNote:'Alle prijzen inclusief btw.'};
+const CFG=window.EETDEEEN||{trialDays:7,plans:{yearly:{label:'Jaarlidmaatschap',price:79,per:'jaar',months:12},monthly:{label:'Maandlidmaatschap',price:7.99,per:'maand',months:1}},defaultPlan:'monthly',checkout:{},checkoutLive:false,legalEntity:'Reroot Coaching',vatNote:'Alle prijzen inclusief btw.'};
 const eur=n=>'€'+(Math.abs(n-Math.round(n))<.001?String(Math.round(n)):n.toFixed(2).replace('.',','));
 let planSel=CFG.defaultPlan;
 function priceView(){
   const Y=CFG.plans.yearly,M=CFG.plans.monthly,save=M.price*12-Y.price,perDay=Y.price/365,months=Math.floor(save/M.price+1e-9);
   const ysub=[`Omgerekend ${eur(Y.price/12)} per maand`,perDay<.25?'minder dan €0,25 per dag':`${eur(perDay)} per dag`,`bespaar ${eur(save)} per jaar`].join(' · ');
   const opt=(k,o,badge,sub)=>`<label class="opt"><input type="radio" name="plan" value="${k}" ${k===planSel?'checked':''}><span><span class="ot"><b>${o.label}</b>${badge?`<span class="badge">${badge}</span>`:''}</span><span class="pr"><strong>${eur(o.price)}</strong><span>per ${o.per}</span></span><span class="sub">${sub}</span></span></label>`;
-  $('#opts').innerHTML=opt('yearly',Y,months>=2?`Ruim ${months} maanden voordeliger`:'',ysub)+opt('monthly',M,'','Maandelijks gefactureerd');
+  $('#opts').innerHTML=opt('monthly',M,'','Maandelijks gefactureerd, opzeggen kan altijd')+opt('yearly',Y,months>=2?`Ruim ${months} maanden voordeliger`:'',ysub);
   document.querySelectorAll('[data-trial]').forEach(e=>e.textContent=CFG.trialDays);
   document.querySelectorAll('[data-entity]').forEach(e=>e.textContent=CFG.legalEntity);
   $('#vat').textContent=CFG.vatNote;
