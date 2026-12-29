@@ -33,7 +33,7 @@ const wkKey=off=>ymd(wkMon(off));
 const isoWeek=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)};
 
 /* planning */
-const EXCL=[['vlees','Geen vlees',/\bkip|kippen|kalkoen|gehakt|rund|biefstuk|\bham\b|spek|worst|varken|stoofvlees|chorizo|salami|lams|gyros/i],['vis','Geen vis of zeevruchten',/zalm|tonijn|kabeljauw|garna|koolvis|makreel|\bvis|vissticks|mossel|scampi|ansjovis|forel|sardien/i],['varken','Geen varkensvlees',/\bham\b|spek|varken|chorizo|salami|(?<!kippen)(?<!kalkoen)worst/i],['noten','Zonder noten',/noot|noten|walnot|amandel|hazelno|cashew|pinda|pecan/i]];
+const EXCL=[['vlees','Geen vlees',/\bkip|kippen|kalkoen|gehakt|rund|biefstuk|(?<!boter)ham\b|\bhamrol|spek|worst|varken|stoofvlees|chorizo|salami|lams|gyros/i],['vis','Geen vis of zeevruchten',/zalm|tonijn|kabeljauw|garna|koolvis|makreel|\bvis|vissticks|mossel|scampi|ansjovis|forel|sardien/i],['varken','Geen varkensvlees',/(?<!boter)ham\b|\bhamrol|spek|varken|chorizo|salami|(?<!kippen)(?<!kalkoen)worst/i],['noten','Zonder noten',/noot|noten|pesto|pistach|walnot|amandel|hazelno|cashew|pinda|pecan/i]];
 const hayR=r=>r.t+' '+r.ing.map(i=>i[1]).join(' ');
 const bad=r=>(S.excl||[]).some(k=>{const e=EXCL.find(x=>x[0]===k);return e&&e[2].test(hayR(r))});
 const pool=m=>{const a=ER.filter(r=>r.m===m),b=a.filter(r=>!bad(r));return b.length>=4?b:a};
@@ -167,18 +167,19 @@ const sing=w=>SING[w]||w;
 const PL={};Object.entries(SING).forEach(([p,o])=>{if(!PL[o]&&!/[’']/.test(p))PL[o]=p});PL.paprika='paprika’s';PL.avocado='avocado’s';
 const shown=x=>{if(x.u||x.q<=1.01)return x.n;const w=x.n.split(' ');w[w.length-1]=PL[w[w.length-1]]||w[w.length-1];return w.join(' ')};
 function splitIng(n){let t=n.replace(/\s*\([^)]*\)/g,'').trim().toLowerCase().replace(/^(rijpe|grote|kleine) /,'').replace('parmezaanse kaas','parmezaan'),u='';const w=t.split(' ');if(UNITS.includes(w[0])){u=sing(w.shift())}w[0]=sing(w[0]);if(w.length>1)w[w.length-1]=sing(w[w.length-1]);return{u,n:w.join(' ')}}
-const GRP=[['Voorraadkast',/olie|azijn|saus|sojasaus|bouillon|poeder|kruiden|peper|zout|honing|siroop|mosterd|pasta\b|spaghetti|penne|macaroni|noedels|rijst|quinoa|couscous|bulgur|havermout|bloem|maïzena|linzen|kikkererwten|bonen|mais in|passata|tomatenblokjes|tomatenpuree|kokosmelk|pindakaas|noten|walnoten|amandelen|zaad|sesam|chia|rozijnen|cacao|tortilla|wrap|brood|bagel|pita|cracker|rijstwafel|orzo|fusilli|lasagne|bladen|hummus|pesto|kappertjes|olijven|currypasta|gyros|paneermeel|gist/],
- ['Vlees, vis en vega',/kip|kalkoen|gehakt|rund|biefstuk|varken|worst|ham|spek|zalm|tonijn|kabeljauw|koolvis|vis\b|garnalen|mossel|makreel|tofu|tempeh|vegaburger/],
- ['Zuivel en eieren',/kwark|platte kaas|yoghurt|skyr|melk|kaas|feta|mozzarella|ricotta|parmezaan|^ei\b|eidooier|room|boter|cottage|zuivelspread/],
+const GRP=[['Voorraadkast',/olie|azijn|saus|sojasaus|bouillon|poeder|kruiden|peper|zout|honing|siroop|mosterd|pasta\b|spaghetti|penne|macaroni|noedels|rijst|quinoa|couscous|bulgur|havermout|bloem|maïzena|linzen|kikkererwten|bonen|mais in|passata|tomatenblokjes|tomatenpuree|kokosmelk|pindakaas|noten|walnoten|amandelen|zaad|sesam|chia|rozijnen|cacao|tortilla|wrap|brood|bagel|pita|cracker|rijstwafel|orzo|fusilli|lasagne|bladen|hummus|pesto|kappertjes|olijven|currypasta|gyros|paneermeel|gist|pistolet|pitten|chocolade|koffie|vanille|oregano|hanout|miso|augurk|abrikozen/],
+ ['Vlees, vis en vega',/kip|kalkoen|gehakt|rund|biefstuk|varken|worst|(?<!c)ham|spek|zalm|tonijn|kabeljauw|koolvis|vis\b|garnalen|mossel|makreel|tofu|tempeh|seitan|rosbief|sardien|forel|schol|vegaburger/],
+ ['Zuivel en eieren',/kwark|platte kaas|yoghurt|skyr|melk|kaas|feta|mozzarella|ricotta|parmezaan|^ei\b|eidooier|room|boter|cottage|zuivelspread|vloeibaar eiwit/],
  ['Groenten en fruit',/./]];
 const grpOf=x=>{if(/bouillon|pindakaas|pesto|hummus/.test(x.n))return 'Voorraadkast';for(const g of [1,2])if(GRP[g][1].test(x.n))return GRP[g][0];if(['el','tl','snuf'].includes(x.u)||GRP[0][1].test(x.n))return 'Voorraadkast';return 'Groenten en fruit'};
 function shopList(){
   const w=week(0),m=new Map();
   w.forEach(d=>d&&SLOTS.forEach(([s])=>{const c=d[s];if(!c)return;byId[c.id].ing.forEach(([q,n])=>{const p=splitIng(n),k=p.u+'|'+p.n,x=m.get(k)||{u:p.u,n:p.n,q:0};x.q+=q/(byId[c.id].serv||2)*S.persons*(c.f||1);m.set(k,x)})}));
   return [...m.values()]};
+const MV={teentje:'teentjes',handje:'handjes',blik:'blikken',blikje:'blikjes',zak:'zakken',stukje:'stukjes',pak:'pakken',krop:'kroppen',snuf:'snufjes',stronkje:'stronkjes',sneetje:'sneetjes'};
 const fmtQ=x=>{const q=x.q;if(['g','ml'].includes(x.u)){const r=q>=100?Math.round(q/10)*10:Math.max(5,Math.round(q/5)*5);return nl(r)+' '+x.u}
-  if(['blik','pak','zak','bakje','krop','bos'].includes(x.u))return nl(Math.ceil(q-.1))+' '+x.u;
-  const r=Math.max(.5,Math.ceil(q*2-.2)/2);return nl(r,1)+(x.u?' '+x.u:'')};
+  if(['blik','pak','zak','bakje','krop','bos'].includes(x.u)){const r=Math.ceil(q-.1);return nl(r)+' '+(r>1?MV[x.u]||x.u:x.u)}
+  const r=Math.max(.5,Math.ceil(q*2-.2)/2);return nl(r,1)+(x.u?' '+(r>1?MV[x.u]||x.u:x.u):'')};
 function renderShop(){
   const m=wkMon(0);$('#lWeek').textContent=`Week ${isoWeek(m)}, voor de hele week`;
   $('#persons').innerHTML=[1,2,3,4,5,6].map(n=>`<button type="button" aria-pressed="${S.persons===n}" data-p="${n}">${n}</button>`).join('');

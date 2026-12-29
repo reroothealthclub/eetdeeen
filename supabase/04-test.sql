@@ -91,7 +91,7 @@ begin
   reset role;
   nr := nr + 1; insert into uitslag values (nr, 'beheerder zonder lidmaatschap leest recepten', '0', n::text, n = 0);
 
-  nr := nr + 1; insert into uitslag values (nr, 'aantal recepten in de database', '120', totaal::text, totaal = 120);
+  nr := nr + 1; insert into uitslag values (nr, 'aantal recepten in de database', '250', totaal::text, totaal = 250);
 end $$;
 
 select nr, controle, verwacht, gekregen, ok from uitslag order by nr;
