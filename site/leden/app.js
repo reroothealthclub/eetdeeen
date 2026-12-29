@@ -168,10 +168,10 @@ const PL={};Object.entries(SING).forEach(([p,o])=>{if(!PL[o]&&!/[’']/.test(p))
 const shown=x=>{if(x.u||x.q<=1.01)return x.n;const w=x.n.split(' ');w[w.length-1]=PL[w[w.length-1]]||w[w.length-1];return w.join(' ')};
 function splitIng(n){let t=n.replace(/\s*\([^)]*\)/g,'').trim().toLowerCase().replace(/^(rijpe|grote|kleine) /,'').replace('parmezaanse kaas','parmezaan'),u='';const w=t.split(' ');if(UNITS.includes(w[0])){u=sing(w.shift())}w[0]=sing(w[0]);if(w.length>1)w[w.length-1]=sing(w[w.length-1]);return{u,n:w.join(' ')}}
 const GRP=[['Voorraadkast',/olie|azijn|saus|sojasaus|bouillon|poeder|kruiden|peper|zout|honing|siroop|mosterd|pasta\b|spaghetti|penne|macaroni|noedels|rijst|quinoa|couscous|bulgur|havermout|bloem|maïzena|linzen|kikkererwten|bonen|mais in|passata|tomatenblokjes|tomatenpuree|kokosmelk|pindakaas|noten|walnoten|amandelen|zaad|sesam|chia|rozijnen|cacao|tortilla|wrap|brood|bagel|pita|cracker|rijstwafel|orzo|fusilli|lasagne|bladen|hummus|pesto|kappertjes|olijven|currypasta|gyros|paneermeel|gist|pistolet|pitten|chocolade|koffie|vanille|oregano|hanout|miso|augurk|abrikozen/],
- ['Vlees, vis en vega',/kip|kalkoen|gehakt|rund|biefstuk|varken|worst|(?<!c)ham|spek|zalm|tonijn|kabeljauw|koolvis|vis\b|garnalen|mossel|makreel|tofu|tempeh|seitan|rosbief|sardien|forel|schol|vegaburger/],
+ ['Vlees, vis en vega',/kip|kalkoen|gehakt|rund|biefstuk|varken|worst|(?<!c)(?<!boter)ham|spek|zalm|tonijn|kabeljauw|koolvis|vis\b|garnalen|mossel|makreel|tofu|tempeh|seitan|rosbief|sardien|forel|schol|vegaburger/],
  ['Zuivel en eieren',/kwark|platte kaas|yoghurt|skyr|melk|kaas|feta|mozzarella|ricotta|parmezaan|^ei\b|eidooier|room|boter|cottage|zuivelspread|vloeibaar eiwit/],
  ['Groenten en fruit',/./]];
-const grpOf=x=>{if(/bouillon|pindakaas|pesto|hummus/.test(x.n))return 'Voorraadkast';for(const g of [1,2])if(GRP[g][1].test(x.n))return GRP[g][0];if(['el','tl','snuf'].includes(x.u)||GRP[0][1].test(x.n))return 'Voorraadkast';return 'Groenten en fruit'};
+const grpOf=x=>{if(/bouillon|pindakaas|pesto|hummus|boterham/.test(x.n))return 'Voorraadkast';for(const g of [1,2])if(GRP[g][1].test(x.n))return GRP[g][0];if(['el','tl','snuf'].includes(x.u)||GRP[0][1].test(x.n))return 'Voorraadkast';return 'Groenten en fruit'};
 function shopList(){
   const w=week(0),m=new Map();
   w.forEach(d=>d&&SLOTS.forEach(([s])=>{const c=d[s];if(!c)return;byId[c.id].ing.forEach(([q,n])=>{const p=splitIng(n),k=p.u+'|'+p.n,x=m.get(k)||{u:p.u,n:p.n,q:0};x.q+=q/(byId[c.id].serv||2)*S.persons*(c.f||1);m.set(k,x)})}));
