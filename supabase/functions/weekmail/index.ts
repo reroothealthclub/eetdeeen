@@ -34,10 +34,10 @@ const DOELEN = [
   { k: 'Opbouw', d: 'iets meer energie, voor spieropbouw' },
 ];
 const EXCL = [
-  ['vlees', 'Geen vlees', /\bkip|kippen|kalkoen|gehakt|rund|biefstuk|\bham\b|spek|worst|varken|stoofvlees|chorizo|salami|lams|gyros/i],
+  ['vlees', 'Geen vlees', /\bkip|kippen|kalkoen|gehakt|rund|biefstuk|(?<!boter)ham\b|\bhamrol|spek|worst|varken|stoofvlees|chorizo|salami|lams|gyros/i],
   ['vis', 'Geen vis of zeevruchten', /zalm|tonijn|kabeljauw|garna|koolvis|makreel|\bvis|vissticks|mossel|scampi|ansjovis|forel|sardien/i],
-  ['varken', 'Geen varkensvlees', /\bham\b|spek|varken|chorizo|salami|(?<!kippen)(?<!kalkoen)worst/i],
-  ['noten', 'Zonder noten', /noot|noten|walnot|amandel|hazelno|cashew|pinda|pecan/i],
+  ['varken', 'Geen varkensvlees', /(?<!boter)ham\b|\bhamrol|spek|varken|chorizo|salami|(?<!kippen)(?<!kalkoen)worst/i],
+  ['noten', 'Zonder noten', /noot|noten|pesto|pistach|walnot|amandel|hazelno|cashew|pinda|pecan/i],
 ];
 
 /* voorspelbaar toeval: dezelfde persoon en week geven hetzelfde menu (handig bij opnieuw versturen) */
@@ -54,7 +54,7 @@ const MAX = { kip: 2, vlees: 2, vis: 2, vega: 7 };
 function soort(r) { const t = r.t + ' ' + r.ing.map(i => i[1]).join(' ');
   if (/zalm|tonijn|kabeljauw|garna|koolvis|makreel|\bvis|vissticks|mossel|scampi|forel/i.test(t)) return 'vis';
   if (/\bkip|kippen|kalkoen/i.test(t)) return 'kip';
-  if (/gehakt|rund|biefstuk|\bham\b|spek|worst|varken|stoofvlees|chorizo|lams|gyros/i.test(t)) return 'vlees';
+  if (/gehakt|rund|biefstuk|(?<!boter)ham\b|\bhamrol|spek|worst|varken|stoofvlees|chorizo|lams|gyros/i.test(t)) return 'vlees';
   return 'vega'; }
 
 /* voorkeur: { doel: null | {type 0-2, kcal, eiw, kh, vet}, personen 1-6, excl: ['vlees', ...] } */
@@ -101,10 +101,10 @@ const PL = {}; Object.entries(SING).forEach(([p, o]) => { if (!PL[o] && !/[’']
 const shown = x => { if (x.u || x.q <= 1.01) return x.n; const w = x.n.split(' '); w[w.length - 1] = PL[w[w.length - 1]] || w[w.length - 1]; return w.join(' '); };
 function splitIng(n) { const t = n.replace(/\s*\([^)]*\)/g, '').trim().toLowerCase().replace(/^(rijpe|grote|kleine) /, '').replace('parmezaanse kaas', 'parmezaan'); let u = ''; const w = t.split(' '); if (UNITS.includes(w[0])) u = sing(w.shift()); w[0] = sing(w[0]); if (w.length > 1) w[w.length - 1] = sing(w[w.length - 1]); return { u, n: w.join(' ') }; }
 const GRP = [['Voorraadkast', /olie|azijn|saus|sojasaus|bouillon|poeder|kruiden|peper|zout|honing|siroop|mosterd|pasta\b|spaghetti|penne|macaroni|noedels|rijst|quinoa|couscous|bulgur|havermout|\bbloem\b|maïzena|linzen|kikkererwten|bonen|mais in|passata|tomatenblokjes|tomatenpuree|kokosmelk|pindakaas|noten|walnoten|amandelen|zaad|sesam|chia|rozijnen|cacao|tortilla|wrap|brood|bagel|pita|cracker|rijstwafel|orzo|fusilli|lasagne|bladen|hummus|pesto|kappertjes|olijven|currypasta|gyros|paneermeel|gist/],
-  ['Vlees, vis en vega', /kip|kalkoen|gehakt|rund|biefstuk|varken|worst|ham|spek|zalm|tonijn|kabeljauw|koolvis|vis\b|garnalen|mossel|makreel|tofu|tempeh|vegaburger/],
-  ['Zuivel en eieren', /kwark|platte kaas|yoghurt|skyr|melk|kaas|feta|mozzarella|ricotta|parmezaan|^ei\b|eidooier|room|boter|cottage|zuivelspread/],
+  ['Vlees, vis en vega', /kip|kalkoen|gehakt|rund|biefstuk|varken|worst|(?<!c)(?<!boter)ham|spek|zalm|tonijn|kabeljauw|koolvis|vis\b|garnalen|mossel|makreel|tofu|tempeh|seitan|rosbief|sardien|forel|schol|vegaburger/],
+  ['Zuivel en eieren', /kwark|platte kaas|yoghurt|skyr|melk|kaas|feta|mozzarella|ricotta|parmezaan|^ei\b|eidooier|room|boter|cottage|zuivelspread|vloeibaar eiwit/],
   ['Groenten en fruit', /./]];
-const grpOf = x => { if (/bouillon|pindakaas|pesto|hummus/.test(x.n)) return 'Voorraadkast'; for (const g of [1, 2]) if (GRP[g][1].test(x.n)) return GRP[g][0]; if (['el', 'tl', 'snuf'].includes(x.u) || GRP[0][1].test(x.n)) return 'Voorraadkast'; return 'Groenten en fruit'; };
+const grpOf = x => { if (/bouillon|pindakaas|pesto|hummus|boterham/.test(x.n)) return 'Voorraadkast'; for (const g of [1, 2]) if (GRP[g][1].test(x.n)) return GRP[g][0]; if (['el', 'tl', 'snuf'].includes(x.u) || GRP[0][1].test(x.n)) return 'Voorraadkast'; return 'Groenten en fruit'; };
 const nl = (n, d = 0) => Number(n).toLocaleString('nl-BE', { maximumFractionDigits: d, minimumFractionDigits: 0 });
 const fmtQ = x => { const q = x.q; if (['g', 'ml'].includes(x.u)) { const r = q >= 100 ? Math.round(q / 10) * 10 : Math.max(5, Math.round(q / 5) * 5); return nl(r) + ' ' + x.u; }
   if (['blik', 'pak', 'zak', 'bakje', 'krop', 'bos'].includes(x.u)) return nl(Math.ceil(q - .1)) + ' ' + x.u;
